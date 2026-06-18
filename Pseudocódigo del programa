@@ -1,0 +1,99 @@
+def mostrar_menu():
+    print("\n=== SISTEMA DE GESTIÓN DE PRODUCTOS ===")
+    print("1. Agregar producto")
+    print("2. Mostrar inventario")
+    print("3. Actualizar stock o precios")
+    print("4. Eliminar producto")
+    print("5. Salir")
+
+def agregar_producto(inventario):
+    id_prod = input("Introduce el ID único del producto: ").strip()
+    if id_prod in inventario:
+        print("❌ Error: Ya existe un producto con ese ID.")
+        return
+    
+    nombre = input("Nombre del producto: ")
+    try:
+        precio_compra = float(input("Precio de COMPRA (Lo que te costó): "))
+        precio_venta = float(input("Precio de VENTA (Al público): "))
+        stock = int(input("Cantidad en stock: "))
+        
+        # Guardamos la información extendida en el diccionario
+        inventario[id_prod] = {
+            "nombre": nombre,
+            "p_compra": precio_compra,
+            "p_venta": precio_venta,
+            "stock": stock
+        }
+        print(f"✅ ¡Producto '{nombre}' agregado con éxito!")
+    except ValueError:
+        print("❌ Error: Los precios deben ser números y el stock un número entero.")
+
+def mostrar_inventario(inventario):
+    if not inventario:
+        print("📭 El inventario está vacío.")
+        return
+    
+    print("\n" + "="*80)
+    print(f"{'ID':<8} | {'Nombre':<18} | {'P. Compra':<10} | {'P. Venta':<10} | {'Ganancia/u':<10} | {'Stock':<6}")
+    print("="*80)
+    
+    for id_prod, info in inventario.items():
+        ganancia_unitaria = info['p_venta'] - info['p_compra']
+        print(f"{id_prod:<8} | {info['nombre']:<18} | ${info['p_compra']:<9.2f} | ${info['p_venta']:<9.2f} | ${ganancia_unitaria:<9.2f} | {info['stock']:<6}")
+    print("="*80)
+
+def actualizar_producto(inventario):
+    id_prod = input("Introduce el ID del producto a actualizar: ").strip()
+    if id_prod not in inventario:
+        print("❌ Error: El producto no existe.")
+        return
+    
+    print(f"Modificando: {inventario[id_prod]['nombre']}")
+    try:
+        n_compra = input("Nuevo precio de COMPRA (deja en blanco para no cambiar): ")
+        n_venta = input("Nuevo precio de VENTA (deja en blanco para no cambiar): ")
+        nuevo_stock = input("Nuevo stock (deja en blanco para no cambiar): ")
+        
+        if n_compra:
+            inventario[id_prod]['p_compra'] = float(n_compra)
+        if n_venta:
+            inventario[id_prod]['p_venta'] = float(n_venta)
+        if nuevo_stock:
+            inventario[id_prod]['stock'] = int(nuevo_stock)
+            
+        print("✅ Producto actualizado correctamente.")
+    except ValueError:
+        print("❌ Error: Valores numéricos incorrectos.")
+
+def eliminar_producto(inventario):
+    id_prod = input("Introduce el ID del producto que deseas eliminar: ").strip()
+    if id_prod in inventario:
+        eliminado = inventario.pop(id_prod)
+        print(f"🗑️ Producto '{eliminado['nombre']}' eliminado del sistema.")
+    else:
+        print("❌ Error: No se encontró ningún producto con ese ID.")
+
+def ejecutor_principal():
+    inventario = {}
+    
+    while True:
+        mostrar_menu()
+        opcion = input("\nSelecciona una opción (1-5): ").strip()
+        
+        if opcion == "1":
+            agregar_producto(inventario)
+        elif opcion == "2":
+            mostrar_inventario(inventario)
+        elif opcion == "3":
+            actualizar_producto(inventario)
+        elif opcion == "4":
+            eliminar_producto(inventario)
+        elif opcion == "5":
+            print("👋 ¡Gracias por usar el sistema de gestión! Saliendo...")
+            break
+        else:
+            print("❌ Opción no válida. Por favor, intenta de nuevo.")
+
+if __name__ == "__main__":
+    ejecutor_principal()
